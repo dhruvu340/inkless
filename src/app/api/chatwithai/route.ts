@@ -203,7 +203,7 @@ ${context || "No relevant context found in the document."}`;
       .slice(-10);
 
     const response = await openai.createChatCompletion({
-      model: "gpt-3.5-turbo",
+      model: "openai/gpt-4o-mini",
       temperature: 0.3,
       max_tokens: 2000,
       messages: [

@@ -1,31 +1,41 @@
+
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { s3 } from "./s3";
 import fs from "fs";
-import path from "path"
+import path from "path";
 
-export async function downloadFromS3(fileKey:string){
-   try{ const command = new GetObjectCommand({
-        Bucket:process.env.AWS_BUCKET_NAME,
-        Key:fileKey,
-    })
+export async function downloadFromS3(fileKey: string) {
+  try {
+    const command = new GetObjectCommand({
+      Bucket: process.env.TIGRIS_BUCKET_NAME!,
+      Key: fileKey,
+    });
+
     const response = await s3.send(command);
-     
 
-  const tmpDir = "/tmp";
+    if (!response.Body) {
+      throw new Error("Empty response from Tigris");
+    }
 
-  if (!fs.existsSync(tmpDir)) {
-    fs.mkdirSync(tmpDir);
-  }
+    const tmpDir = "/tmp";
 
-  const filePath = path.join(tmpDir, `${Date.now()}.pdf`);
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
 
-  const byteArray = await response.Body?.transformToByteArray();
+    const filePath = path.join(
+      tmpDir,
+      `${Date.now()}.pdf`
+    );
 
-  fs.writeFileSync(filePath, Buffer.from(byteArray!));
+    const byteArray = await response.Body.transformToByteArray();
 
-  return filePath;}
-  catch(err){
-    console.log("error in the s3-server"); 
-    
+    fs.writeFileSync(filePath, Buffer.from(byteArray));
+
+    return filePath;
+
+  } catch (error) {
+    console.error("TIGRIS DOWNLOAD ERROR:", error);
+    throw error;
   }
 }

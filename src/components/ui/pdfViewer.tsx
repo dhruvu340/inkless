@@ -1,15 +1,26 @@
-import React from 'react'
+
+import React from "react";
 
 type Props = {
-    pdf_url:string
-}
+  pdf_url: string;
+};
 
-const PdfViewer = ({pdf_url}: Props) => {
+const PdfViewer = ({ pdf_url }: Props) => {
+  if (!pdf_url) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        PDF URL is not available.
+      </div>
+    );
+  }
+
   return (
-    <iframe src={`https://docs.google.com/gview?url=${pdf_url}&embedded=true`} className='w-full h-full'>
+    <iframe
+      src={pdf_url}
+      className="w-full h-full"
+      title="PDF Viewer"
+    />
+  );
+};
 
-    </iframe>
-  )
-}
-
-export default PdfViewer
+export default PdfViewer;
